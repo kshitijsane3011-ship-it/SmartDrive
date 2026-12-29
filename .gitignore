@@ -1,0 +1,30 @@
+# Private local settings and logs
+secrets.h
+.env
+.env.*
+!.env.example
+credentials.json
+brake_verdicts.csv
+*.pem
+*.key
+# Python and model artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.pt
+*.onnx
+runs/
+# Builds and editor files
+*.bin
+*.elf
+*.hex
+*.o
+build/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak

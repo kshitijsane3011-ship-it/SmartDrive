@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070a0f">
+<title>SmartDrive | Automotive Intelligence</title>
+<style>
+:root{
+  --bg:#070a0f;--panel:#101720;--panel2:#151e29;
+  --line:#263341;--white:#eef6fc;--muted:#8798aa;
+  --cyan:#51dcf5;--lime:#c9fb69;--amber:#ffbf69;
+  --red:#ff7185;--green:#5fe0b1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font:14px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  overflow-x:hidden
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 85% 0%,#12334455,transparent 42%);
+  z-index:-1
+}
+button,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1500px;margin:auto;padding:0 28px 50px}
+.topbar{
+  height:76px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);gap:15px
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:40px;height:40px;border:1px solid var(--cyan);
+  border-radius:12px;display:grid;place-items:center;color:var(--cyan);
+  font-size:24px;box-shadow:0 0 25px #51dcf51c
+}
+.brand strong{font-size:21px;letter-spacing:-.8px}
+.brand strong span{color:var(--cyan)}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.5px}
+.topright{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 11px;
+  border:1px solid var(--line);border-radius:30px;
+  color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:800
+}
+.dot{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan)}
+.ok{color:var(--green)!important}
+.warn{color:var(--amber)!important}
+.bad{color:var(--red)!important}
+.heading{margin:31px 0 15px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:3px;font-weight:800;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3vw,42px);letter-spacing:-1.8px;font-weight:750}
+h2{font-size:20px;letter-spacing:-.5px}
+h3{font-size:15px}
+.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.card{
+  border:1px solid var(--line);border-radius:19px;
+  background:linear-gradient(145deg,#141c26,#0d131b);
+  padding:22px;min-width:0;position:relative;overflow:hidden
+}
+.card:before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,#51dcf54a,transparent)
+}
+.vehicle{
+  display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:15px
+}
+.vehicleMain{
+  background:linear-gradient(125deg,#182632,#0c131c);
+  min-height:240px;display:flex;flex-direction:column;justify-content:space-between
+}
+.reg{
+  font-size:clamp(27px,3vw,42px);font-weight:800;letter-spacing:1px;
+  margin:8px 0;color:white
+}
+.model{font-size:19px;font-weight:700}
+.vehicleTag{
+  display:inline-block;color:var(--lime);font-size:10px;
+  letter-spacing:2px;font-weight:800
+}
+.vehicleMark{
+  position:absolute;right:-10px;bottom:-35px;font-size:155px;
+  font-weight:900;color:#ffffff05;letter-spacing:-15px;pointer-events:none
+}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}
+.detail small{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px}
+.detail strong{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.insuranceStatus{margin:14px 0 18px;font-size:22px;font-weight:800;letter-spacing:-.6px}
+.rule{height:1px;background:var(--line);margin:15px 0}
+.insrow{display:flex;justify-content:space-between;gap:12px;margin:11px 0;font-size:12px}
+.insrow span{color:var(--muted)}
+.insrow strong{text-align:right;overflow-wrap:anywhere}
+.stage{
+  margin-top:16px;min-height:340px;position:relative;overflow:hidden;
+  border-radius:21px;border:1px solid #2a3b47;
+  background:radial-gradient(ellipse at 50% 5%,#173847,#0a1119 65%);
+}
+.stageTop{
+  position:absolute;top:23px;left:28px;right:28px;z-index:4;
+  display:flex;justify-content:space-between;gap:12px;align-items:center
+}
+.stageTitle{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:800}
+.stageBottom{
+  position:absolute;bottom:18px;left:25px;right:25px;z-index:4;
+  display:flex;justify-content:space-between;gap:12px;color:#b3c5d2;
+  font-size:10px;letter-spacing:1.5px
+}
+.horizon{
+  position:absolute;top:41%;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,#5dd9f55c,transparent);
+  box-shadow:0 0 35px #4cc9e7
+}
+.city{
+  position:absolute;top:18%;left:0;width:100%;height:26%;opacity:.38;
+  background:repeating-linear-gradient(90deg,transparent 0 36px,#183444 37px 54px,transparent 55px 90px);
+  clip-path:polygon(0 75%,8% 75%,8% 30%,13% 30%,13% 65%,22% 65%,22% 15%,28% 15%,28% 72%,40% 72%,40% 36%,49% 36%,49% 70%,61% 70%,61% 5%,68% 5%,68% 70%,80% 70%,80% 30%,86% 30%,86% 75%,100% 75%,100% 100%,0 100%)
+}
+.road{
+  position:absolute;top:43%;left:-50%;width:200%;height:125%;
+  background:linear-gradient(180deg,#26313a,#080d12 72%);
+  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);
+  overflow:hidden
+}
+.road:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 49.9%,#c8f6ff26 50%,transparent 50.1%)
+}
+.lane{
+  position:absolute;top:0;height:100%;width:3px;
+  background:repeating-linear-gradient(to bottom,#d1f8ff 0 26px,transparent 26px 105px);
+  transform-origin:top;
+  animation:roadMove 1.1s linear infinite
+}
+.lane.left{left:43%;transform:skewX(-17deg)}
+.lane.right{left:57%;transform:skewX(17deg)}
+@keyframes roadMove{to{background-position:0 105px}}
+.car{
+  position:absolute;left:50%;top:61%;width:105px;height:155px;
+  transform:translate(-50%,-35%);z-index:3;
+  animation:floatCar 2.8s ease-in-out infinite
+}
+@keyframes floatCar{50%{transform:translate(-50%,-37%)}}
+.carBody{
+  position:absolute;inset:0;border-radius:34px 34px 24px 24px;
+  background:linear-gradient(90deg,#111e29,#4a6a7b 23%,#233b4b 50%,#4a6a7b 77%,#111e29);
+  border:2px solid #6e9caf;box-shadow:0 20px 50px #000,0 0 45px #51dcf51a
+}
+.windshield{
+  position:absolute;left:15%;right:15%;top:25%;height:26%;
+  background:linear-gradient(160deg,#09141d,#3e7188);
+  border-radius:15px 15px 6px 6px;border:1px solid #7cabb6
+}
+.rearWindow{
+  position:absolute;left:19%;right:19%;bottom:16%;height:16%;
+  background:#102735;border-radius:5px 5px 12px 12px
+}
+.tail{position:absolute;bottom:10px;width:27px;height:7px;background:#ff536d;box-shadow:0 0 22px #ff536d}
+.tail.l{left:6px}.tail.r{right:6px}
+.wheel{position:absolute;width:12px;height:36px;background:#030608;border-radius:5px;z-index:-1}
+.wheel.w1{left:-8px;top:25px}.wheel.w2{right:-8px;top:25px}
+.wheel.w3{left:-8px;bottom:22px}.wheel.w4{right:-8px;bottom:22px}
+.stageGlow{
+  position:absolute;left:50%;bottom:2%;width:260px;height:80px;
+  transform:translateX(-50%);background:#3acfe51c;filter:blur(30px)
+}
+.dashboard{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:15px;margin-top:16px}
+.scorePanel{grid-row:span 2}
+.cardLabel{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.gauge{
+  width:210px;height:210px;margin:25px auto 17px;
+  border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--lime) 360deg,#263441 0);
+  transition:background .5s;position:relative
+}
+.gauge:before{
+  content:"";position:absolute;inset:12px;border-radius:50%;
+  background:#101720;border:1px solid #2c3c49
+}
+.gaugeInside{z-index:1;text-align:center}
+.scoreNum{font-size:72px;line-height:1;font-weight:800;letter-spacing:-5px}
+.scoreOut{font-size:11px;color:var(--muted);letter-spacing:2px}
+.rating{text-align:center;font-size:12px;letter-spacing:2px;color:var(--lime);font-weight:800}
+.scoreFoot{display:flex;justify-content:space-between;margin-top:26px;border-top:1px solid var(--line);padding-top:17px}
+.scoreFoot small{display:block;color:var(--muted);font-size:10px}
+.scoreFoot strong{font-size:20px}
+.bigMetric{font-size:clamp(35px,4vw,56px);font-weight:800;letter-spacing:-2px;margin-top:12px}
+.metricUnit{font-size:13px;color:var(--muted);letter-spacing:0;font-weight:500}
+.metricFoot{margin-top:12px;color:var(--muted);font-size:11px}
+.metricFoot strong{color:var(--white)}
+select{
+  background:#17242f;color:var(--cyan);border:1px solid #334553;
+  padding:5px 8px;border-radius:7px;outline:none
+}
+.miniTrack{height:4px;background:#263543;border-radius:8px;margin-top:19px;overflow:hidden}
+.miniTrack span{display:block;height:100%;background:var(--cyan);width:0%;transition:width .5s}
+.twoCol{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px;gap:10px}
+.behaviorGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.behavior{
+  background:#101c27;border:1px solid #253644;border-radius:13px;
+  padding:15px;transition:transform .2s,border-color .2s
+}
+.behavior:hover{transform:translateY(-3px);border-color:#51dcf57a}
+.behaviorName{color:#b4c6d3;font-size:11px}
+.behaviorCount{font-size:29px;font-weight:800;margin-top:7px}
+.behaviorMeta{font-size:10px;color:var(--muted);margin-top:5px}
+.liveRows{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.liveItem{padding:13px;background:#101c27;border:1px solid #243543;border-radius:12px}
+.liveItem small{display:block;color:var(--muted);font-size:10px}
+.liveItem strong{display:block;margin-top:5px;font-size:13px;overflow-wrap:anywhere}
+.camera{
+  display:flex;align-items:center;gap:16px;
+  padding:18px;background:#10212a;border:1px solid #294653;border-radius:14px
+}
+.cameraIcon{
+  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  background:#173644;color:var(--cyan);font-size:26px;flex-shrink:0
+}
+.camera h3{margin-bottom:4px}
+.camera p{font-size:11px;color:var(--muted)}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:700}
+th,td{padding:13px 10px;border-bottom:1px solid #24313c}
+td{color:#c9d7e2}
+th:first-child,td:first-child{padding-left:0}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.footer{
+  text-align:center;color:#607385;font-size:10px;letter-spacing:2px;
+  padding:35px 0 5px
+}
+.pulse{animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.reveal{animation:appear .65s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){
+  .vehicle{grid-template-columns:1fr 1fr}
+  .vehicleMain{grid-column:1/-1}
+  .dashboard{grid-template-columns:1fr 1fr}
+  .scorePanel{grid-row:auto;grid-column:1/-1}
+  .twoCol{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .shell{padding:0 13px 30px}
+  .topbar{height:auto;min-height:75px;flex-wrap:wrap;padding:13px 0}
+  .topright{gap:5px}
+  .pill{font-size:9px;padding:6px 8px}
+  .vehicle,.dashboard{grid-template-columns:1fr}
+  .vehicleMain,.scorePanel{grid-column:auto}
+  .heading{margin-top:24px}
+  .stage{min-height:300px}
+  .behaviorGrid{grid-template-columns:1fr 1fr}
+  .card{padding:17px}
+  .reg{font-size:32px}
+  .stageTop{left:15px;right:15px}
+  .stageBottom{left:15px;right:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">&#9889;</div>
+    <div>
+      <strong>SMART<span>DRIVE</span></strong>
+      <small>VEHICLE INTELLIGENCE SYSTEM</small>
+    </div>
+  </div>
+  <div class="topright">
+    <span class="pill" id="clockStatus">TIME UNVERIFIED</span>
+    <span class="pill"><span class="dot pulse"></span><span id="connection">CONNECTING</span></span>
+  </div>
+</header>
+
+<main>
+<div class="heading reveal">
+  <div>
+    <div class="eyebrow">01 / My Garage</div>
+    <h1>Vehicle Overview<span style="color:var(--cyan)">.</span></h1>
+    <p class="sub">Your vehicle identity, ownership and insurance at a glance.</p>
+  </div>
+  <span class="pill">REGISTERED VEHICLE</span>
+</div>
+
+<section class="vehicle reveal">
+  <article class="card vehicleMain">
+    <div>
+      <span class="vehicleTag">PRIMARY VEHICLE</span>
+      <div class="reg" id="reg">--</div>
+      <div class="model" id="vehicleName">--</div>
+      <p class="sub" id="vehicleVariant">--</p>
+    </div>
+    <div>
+      <div class="rule"></div>
+      <div class="details">
+        <div class="detail"><small>REGISTERED OWNER</small><strong id="owner">--</strong></div>
+        <div class="detail"><small>REGISTRATION DATE</small><strong id="registered">--</strong></div>
+      </div>
+    </div>
+    <div class="vehicleMark">SD</div>
+  </article>
+
+  <article class="card">
+    <div class="cardLabel">Vehicle Information</div>
+    <div class="details">
+      <div class="detail"><small>MANUFACTURER</small><strong id="make">--</strong></div>
+      <div class="detail"><small>MODEL</small><strong id="model">--</strong></div>
+      <div class="detail"><small>VARIANT</small><strong id="variant">--</strong></div>
+      <div class="detail"><small>VEHICLE AGE</small><strong id="age">--</strong></div>
+      <div class="detail"><small>REGISTRATION</small><strong id="regSmall">--</strong></div>
+      <div class="detail"><small>TIME SOURCE</small><strong id="timeSource">--</strong></div>
+    </div>
+    <div class="rule"></div>
+    <div class="sub">Vehicle details are configured in your ESP32 firmware.</div>
+  </article>
+
+  <article class="card">
+    <div class="cardLabel">Insurance Protection</div>
+    <div class="insuranceStatus" id="insStatus">DATE NOT VERIFIED</div>
+    <div class="insrow"><span>Insurance company</span><strong id="insurer">--</strong></div>
+    <div class="insrow"><span>Policy number</span><strong id="policy">--</strong></div>
+    <div class="insrow"><span>Policy start</span><strong id="insStart">--</strong></div>
+    <div class="insrow"><span>Policy expiry</span><strong id="insExpiry">--</strong></div>
+    <div class="rule"></div>
+    <div class="sub" id="insRemaining">Awaiting verified date</div>
+  </article>
+</section>
+
+<section class="stage reveal" aria-label="Animated vehicle highway visualization">
+  <div class="stageTop">
+    <div>
+      <div class="stageTitle">SMARTDRIVE / MOTION VISUALIZATION</div>
+      <p class="sub">Automotive telemetry experience</p>
+    </div>
+    <span class="pill" id="roadState">STANDBY</span>
+  </div>
+  <div class="city"></div>
+  <div class="horizon"></div>
+  <div class="road">
+    <div class="lane left"></div>
+    <div class="lane right"></div>
+  </div>
+  <div class="stageGlow"></div>
+  <div class="car">
+    <div class="wheel w1"></div><div class="wheel w2"></div>
+    <div class="wheel w3"></div><div class="wheel w4"></div>
+    <div class="carBody">
+      <div class="windshield"></div>
+      <div class="rearWindow"></div>
+      <div class="tail l"></div><div class="tail r"></div>
+    </div>
+  </div>
+  <div class="stageBottom">
+    <span>LIVE SENSOR TELEMETRY</span>
+    <span id="roadSpeed">0.0 cm/s EST.</span>
+  </div>
+</section>
+
+<div class="heading">
+  <div>
+    <div class="eyebrow">02 / Driving Intelligence</div>
+    <h1>Command Center<span style="color:var(--cyan)">.</span></h1>
+    <p class="sub">Real-time driving score and vehicle motion analytics.</p>
+  </div>
+  <span class="pill" id="tripStatus">IDLE</span>
+</div>
+
+<section class="dashboard">
+  <article class="card scorePanel">
+    <div class="cardLabel">Provisional Driving Score</div>
+    <div class="gauge" id="gauge">
+      <div class="gaugeInside">
+        <div class="scoreNum" id="score">100</div>
+        <div class="scoreOut">OUT OF 100</div>
+      </div>
+    </div>
+    <div class="rating" id="rating">AWAITING DATA</div>
+    <div class="scoreFoot">
+      <div><small>TOTAL PENALTY</small><strong id="penalty">0.0</strong></div>
+      <div style="text-align:right"><small>TRIP EVENTS</small><strong id="eventCount">0</strong></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="cardLabel">Estimated Speed</div>
+    <div class="bigMetric"><span id="speed">0.0</span> <span class="metricUnit" id="speedUnit">cm/s</span></div>
+    <div class="metricFoot">Unit <select id="unit">
+      <option value="cms">cm/s</option>
+      <option value="ms">m/s</option>
+      <option value="kmh">km/h</option>
+    </select></div>
+    <div class="miniTrack"><span id="speedBar"></span></div>
+    <div class="metricFoot">Experimental overspeed threshold: <strong id="speedLimit">--</strong></div>
+  </article>
+
+  <article class="card">
+    <div class="cardLabel">Estimated Trip Distance</div>
+    <div class="bigMetric"><span id="tripDistance">0.00</span> <span class="metricUnit">m</span></div>
+    <div class="metricFoot">Moving time: <strong id="movingTime">--</strong></div>
+    <div class="miniTrack"><span id="distanceBar"></span></div>
+    <div class="metricFoot">Trip state: <strong id="tripState">--</strong></div>
+  </article>
+
+  <article class="card">
+    <div class="cardLabel">Ultrasonic Stop Distance</div>
+    <div class="bigMetric"><span id="stopDistance">--</span> <span class="metricUnit">cm</span></div>
+    <div class="metricFoot">Assessment: <strong id="distanceState">--</strong></div>
+    <div class="miniTrack"><span id="stopBar"></span></div>
+    <div class="metricFoot">Sensor: <strong id="ultrasonic">--</strong></div>
+  </article>
+
+  <article class="card">
+    <div class="cardLabel">Driving Activity</div>
+    <div class="bigMetric"><span id="severeCount">0</span> <span class="metricUnit">severe events</span></div>
+    <div class="metricFoot">Stop checks: <strong id="stopChecks">0</strong></div>
+    <div class="metricFoot">Overspeed duration: <strong id="overDuration">0 s</strong></div>
+    <div class="metricFoot">Current state: <strong id="vehicleState">--</strong></div>
+  </article>
+</section>
+
+<div class="heading">
+  <div>
+    <div class="eyebrow">03 / Behaviour Analysis</div>
+    <h1>Driving Behaviour<span style="color:var(--lime)">.</span></h1>
+  </div>
+  <span class="pill ok">ACTIVE MODULE</span>
+</div>
+
+<section class="twoCol">
+  <article class="card">
+    <div class="sectionTitle">
+      <h2>Event Monitoring</h2>
+      <span class="pill">REAL SENSOR DATA</span>
+    </div>
+    <div class="behaviorGrid" id="behaviorGrid">
+      <div class="empty">Waiting for sensor data...</div>
+    </div>
+    <p class="sub" style="margin-top:16px">Counts and penalties are calculated by the ESP32 firmware.</p>
+  </article>
+
+  <article class="card">
+    <div class="sectionTitle"><h2>System Diagnostics</h2><span class="pill">ESP32</span></div>
+    <div class="liveRows">
+      <div class="liveItem"><small>MPU6050</small><strong id="sensor">--</strong></div>
+      <div class="liveItem"><small>CALIBRATION</small><strong id="cal">--</strong></div>
+      <div class="liveItem"><small>WI-FI</small><strong id="wifi">--</strong></div>
+      <div class="liveItem"><small>UPTIME</small><strong id="uptime">--</strong></div>
+      <div class="liveItem"><small>IMU MOUNT</small><strong id="mount">--</strong></div>
+      <div class="liveItem"><small>OVERSPEED STATE</small><strong id="over">--</strong></div>
+      <div class="liveItem"><small>NOISE ACC / GYRO</small><strong id="noise">--</strong></div>
+      <div class="liveItem"><small>LAST STOP CHECK</small><strong id="usAt">--</strong></div>
+    </div>
+  </article>
+</section>
+
+<div class="heading">
+  <div>
+    <div class="eyebrow">04 / Safety Verification</div>
+    <h1>Camera Brake Verification<span style="color:var(--cyan)">.</span></h1>
+  </div>
+</div>
+
+<section class="card">
+  <div class="camera">
+    <div class="cameraIcon">&#9678;</div>
+    <div style="flex:1">
+      <h3 id="cameraStatus">NO PENDING CHECK</h3>
+      <p id="cameraInfo">Waiting for a harsh-braking event.</p>
+    </div>
+    <span class="pill" id="cameraTimer">--</span>
+  </div>
+  <p class="sub" style="margin-top:13px">Camera detection runs separately on the laptop. This dashboard only displays ESP32-confirmed results.</p>
+</section>
+
+<div class="heading">
+  <div>
+    <div class="eyebrow">05 / Analytics</div>
+    <h1>Trip & Event History<span style="color:var(--cyan)">.</span></h1>
+  </div>
+</div>
+
+<section class="twoCol">
+  <article class="card">
+    <div class="sectionTitle"><h2>Event History</h2><span class="pill">LATEST FIRST</span></div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th>EVENT</th><th>UPTIME</th><th>SEVERITY</th><th>PENALTY</th><th>DISTANCE</th></tr></thead>
+        <tbody id="history"><tr><td colspan="5" class="empty">No events recorded</td></tr></tbody>
+      </table>
+    </div>
+  </article>
+  <article class="card">
+    <div class="sectionTitle"><h2>Trip Summary</h2><span class="pill">CURRENT SESSION</span></div>
+    <div class="liveRows">
+      <div class="liveItem"><small>TOTAL EVENTS</small><strong id="summaryEvents">0</strong></div>
+      <div class="liveItem"><small>SEVERE EVENTS</small><strong id="summarySevere">0</strong></div>
+      <div class="liveItem"><small>PENALTY POINTS</small><strong id="summaryPenalty">0</strong></div>
+      <div class="liveItem"><small>PREVIOUS TRIP SCORE</small><strong id="previousScore">--</strong></div>
+      <div class="liveItem"><small>PREVIOUS TRIP DISTANCE</small><strong id="previousDistance">--</strong></div>
+      <div class="liveItem"><small>TIME SYNC</small><strong id="ist">--</strong></div>
+    </div>
+  </article>
+</section>
+
+<section class="card" style="margin-top:15px">
+  <div class="sectionTitle"><h2>Detailed Behaviour Analytics</h2><span class="pill">EVENT-WISE</span></div>
+  <div class="tableWrap">
+    <table>
+      <thead><tr><th>PARAMETER</th><th>COUNT</th><th>SEVERE</th><th>PENALTY</th><th>DURATION</th><th>RATE / 10 M</th></tr></thead>
+      <tbody id="analytics"></tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+<footer class="footer">SMARTDRIVE V7 &nbsp; / &nbsp; PROVISIONAL DRIVING INTELLIGENCE &nbsp; / &nbsp; ESP32</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let data=null;
+const units={
+  cms:{factor:1,dec:1,label:"cm/s"},
+  ms:{factor:.01,dec:2,label:"m/s"},
+  kmh:{factor:.036,dec:2,label:"km/h"}
+};
+const safe=(v,f="--")=>v===null||v===undefined?f:String(v);
+function put(id,value){let e=$(id);if(e)e.textContent=safe(value)}
+function fixed(v,n=1){return Number(v||0).toFixed(n)}
+function duration(v){
+  let s=Math.max(0,Math.floor(Number(v)||0));
+  return Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s";
+}
+function parseDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return null;
+  let a=s.split("-").map(Number);
+  let t=new Date(Date.UTC(a[0],a[1]-1,a[2]));
+  if(t.getUTCFullYear()!==a[0]||t.getUTCMonth()!==a[1]-1||t.getUTCDate()!==a[2])return null;
+  return a;
+}
+function dayDiff(a,b){
+  return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(b[0],b[1]-1,b[2]))/86400000);
+}
+function vehicleAge(start,today){
+  if(!start||!today)return "DATE NOT VERIFIED";
+  if(dayDiff(today,start)<0)return "FUTURE DATE";
+  let y=today[0]-start[0],m=today[1]-start[1],d=today[2]-start[2];
+  if(d<0){m--;d+=new Date(Date.UTC(today[0],today[1]-1,0)).getUTCDate()}
+  if(m<0){y--;m+=12}
+  return [y?y+"y":"",m?m+"m":"",d?d+"d":""].filter(Boolean).join(" ")||"0 days";
+}
+function insurance(v,c){
+  let st=parseDate(v.start),ex=parseDate(v.expiry);
+  let now=c.synced?parseDate(c.ist.slice(0,10)):null;
+  if(!now||!st||!ex||dayDiff(ex,st)<0)return ["DATE NOT VERIFIED","warn","Date unavailable or invalid"];
+  let left=dayDiff(ex,now);
+  if(dayDiff(now,st)<0)return ["NOT YET ACTIVE","warn","Policy starts in "+(-dayDiff(now,st))+" days"];
+  if(left<0)return ["EXPIRED","bad","Expired "+(-left)+" days ago"];
+  if(left<=30)return ["EXPIRING SOON","warn",left+" days remaining"];
+  return ["ACTIVE","ok",left+" days remaining"];
+}
+function setStatus(id,label,cls){
+  let e=$(id);e.textContent=label;
+  e.classList.remove("ok","warn","bad");
+  if(cls)e.classList.add(cls);
+}
+function renderVehicle(d){
+  let v=d.vehicle||{},c=d.clock||{};
+  put("reg",v.reg);put("regSmall",v.reg);
+  put("vehicleName",safe(v.make)+" "+safe(v.model));
+  put("vehicleVariant",v.variant);
+  put("make",v.make);put("model",v.model);put("variant",v.variant);
+  put("owner",v.owner);put("registered",v.registered);
+  put("age",vehicleAge(parseDate(v.registered),c.synced?parseDate((c.ist||"").slice(0,10)):null));
+  put("insurer",v.insurer);put("policy",v.policy);
+  put("insStart",v.start);put("insExpiry",v.expiry);
+  put("timeSource",c.synced?"NTP / IST":"UNVERIFIED");
+  put("ist",c.synced?c.ist+" IST":"NOT SYNCHRONIZED");
+  setStatus("clockStatus",c.synced?"IST SYNCED":"TIME UNVERIFIED",c.synced?"ok":"warn");
+  let s=insurance(v,c);
+  setStatus("insStatus",s[0],s[1]);
+  put("insRemaining",s[2]);
+}
+function renderScore(d){
+  let score=Math.max(0,Math.min(100,Number(d.score)||0));
+  put("score",Math.round(score));put("rating",d.rating);
+  let color=score>=85?"#c9fb69":score>=60?"#ffbf69":"#ff7185";
+  $("gauge").style.background="conic-gradient("+color+" "+(score*3.6)+"deg,#263441 0)";
+  $("rating").style.color=color;
+  put("penalty",fixed(d.trip.pen));
+  put("eventCount",d.trip.ev);
+  put("tripStatus",d.trip.st);
+  put("tripState",d.trip.st);
+  put("summaryEvents",d.trip.ev);
+  put("summarySevere",d.trip.sev);
+  put("summaryPenalty",fixed(d.trip.pen));
+  put("severeCount",d.trip.sev);
+  put("stopChecks",d.trip.chk);
+  put("overDuration",fixed(d.trip.os)+" s");
+  put("previousScore",d.last?d.last.score+"/100":"NO PREVIOUS TRIP");
+  put("previousDistance",d.last?fixed(d.last.d,2)+" m":"--");
+}
+function renderMotion(d){
+  let u=units[$("unit").value]||units.cms;
+  let speed=Number(d.cms)||0;
+  let speedShown=speed*u.factor;
+  put("speed",fixed(speedShown,u.dec));
+  put("speedUnit",u.label);
+  put("speedLimit",fixed((d.osCms||0)*u.factor,u.dec)+" "+u.label);
+  put("roadSpeed",fixed(speedShown,u.dec)+" "+u.label+" EST.");
+  put("tripDistance",fixed(d.trip.d,2));
+  put("movingTime",duration(d.trip.t));
+  put("stopDistance",d.dist<0?"--":fixed(d.dist));
+  put("distanceState",d.dst);
+  put("ultrasonic",d.usst);
+  put("vehicleState",d.vst);
+  put("roadState",d.vst);
+  put("over",d.over);
+  $("speedBar").style.width=Math.min(100,Math.max(0,speed/(d.osCms||1)*100))+"%";
+  $("distanceBar").style.width=Math.min(100,Math.max(0,(d.trip.d||0)/20*100))+"%";
+  $("stopBar").style.width=d.dist<0?"0%":Math.min(100,Math.max(0,d.dist/(d.smin||20)*100))+"%";
+  let moving=d.vst==="MOVING";
+  document.querySelectorAll(".lane").forEach(el=>{
+    el.style.animationPlayState=moving?"running":"paused";
+  });
+  $("roadState").classList.toggle("ok",moving);
+}
+function renderDiagnostics(d){
+  put("sensor",d.sensor);
+  put("cal",safe(d.cal)+" ("+safe(d.calPct)+"%)");
+  put("wifi",d.wifi);put("uptime",d.uptime);
+  put("mount",d.mount);
+  put("noise",fixed(d.nA,3)+" g / "+fixed(d.nG,2)+" dps");
+  put("usAt",d.usAt);
+}
+function renderCamera(d){
+  if(d.pend){
+    setStatus("cameraStatus","AWAITING CAMERA VERDICT","warn");
+    put("cameraTimer",fixed(d.pend.ms/1000)+" s");
+    put("cameraInfo","Harsh-braking event pending. Timeout will apply the configured penalty.");
+  }else{
+    setStatus("cameraStatus","NO PENDING CHECK","");
+    put("cameraTimer","STANDBY");
+    put("cameraInfo","Camera verdicts are recorded only when received and processed by the ESP32.");
+  }
+}
+function cell(tr,value){
+  let td=document.createElement("td");td.textContent=safe(value);tr.appendChild(td);
+}
+function renderHistory(d){
+  let body=$("history");body.replaceChildren();
+  if(!d.ev||!d.ev.length){
+    let tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=5;td.className="empty";td.textContent="No events recorded";
+    tr.appendChild(td);body.appendChild(tr);return;
+  }
+  d.ev.forEach(e=>{
+    let tr=document.createElement("tr");
+    [e.x,e.t,e.sev?"SEVERE":"NORMAL",e.p,fixed(e.d,2)+" m"].forEach(x=>cell(tr,x));
+    body.appendChild(tr);
+  });
+}
+function renderAnalytics(d){
+  let body=$("analytics"),grid=$("behaviorGrid");
+  body.replaceChildren();grid.replaceChildren();
+  (d.an||[]).forEach(a=>{
+    let tr=document.createElement("tr");
+    [a.k,a.c,a.sv,fixed(a.p),fixed(a.dur)+" s",fixed(a.r,2)].forEach(x=>cell(tr,x));
+    body.appendChild(tr);
+    let item=document.createElement("div");item.className="behavior";
+    let name=document.createElement("div");name.className="behaviorName";name.textContent=a.k;
+    let count=document.createElement("div");count.className="behaviorCount";count.textContent=a.c;
+    let meta=document.createElement("div");meta.className="behaviorMeta";
+    meta.textContent=a.sv+" severe | "+fixed(a.p)+" penalty";
+    item.append(name,count,meta);grid.appendChild(item);
+  });
+}
+function render(d){
+  if(!d||!d.trip)return;
+  renderVehicle(d);renderScore(d);renderMotion(d);
+  renderDiagnostics(d);renderCamera(d);
+  renderHistory(d);renderAnalytics(d);
+}
+$("unit").addEventListener("change",()=>{if(data)renderMotion(data)});
+async function poll(){
+  try{
+    let response=await fetch("/api/status",{cache:"no-store"});
+    if(!response.ok)throw Error("HTTP "+response.status);
+    data=await response.json();
+    render(data);
+    setStatus("connection","ESP32 LIVE","ok");
+  }catch(e){
+    setStatus("connection","RECONNECTING","warn");
+  }
+  setTimeout(poll,650);
+}
+poll();
+</script>
+</body>
+</html>
